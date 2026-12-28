@@ -20,11 +20,15 @@ jobs:
               p.unlink()
               print('decoded', out)
           EOF
+      - name: Clean up old root images
+        run: |
+          # 圖片已全搬到 resources/，根目錄的 ga-*.png 是舊檔，一次清掉
+          git rm -f --ignore-unmatch 'ga-*.png' || true
       - name: Commit decoded images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "Decode base64 images to PNG"
+          git commit -m "Decode base64 images to PNG and clean old root images"
           git push
