@@ -1,0 +1,30 @@
+name: decode-images
+on:
+  push:
+    paths: ["**/*.b64"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode base64 images
+        run: |
+          python3 - <<'EOF'
+          import base64, pathlib
+          for p in pathlib.Path('.').rglob('*.b64'):
+              out = pathlib.Path(str(p)[:-4])
+              out.write_bytes(base64.b64decode(p.read_text()))
+              p.unlink()
+              print('decoded', out)
+          EOF
+      - name: Commit decoded images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Decode base64 images to PNG"
+          git push
